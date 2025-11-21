@@ -43,7 +43,10 @@ public class GenreService {
      * @return
      */
     public Genre findGenreById(Long id) {
-        return genreRepository.stream().filter(g -> g.getId().equals(id)).findFirst().orElseThrow(()->new IndexOutOfBoundsException("Genre met ID " + id + " niet gevonden"));
+        return genreRepository.stream()
+                .filter(g -> g.getId().equals(id))
+                .findFirst()
+                .orElseThrow(()->new IndexOutOfBoundsException("Genre met ID " + id + " niet gevonden"));
     }
 
     /**
@@ -67,23 +70,31 @@ public class GenreService {
     public Genre updateGenre(Long id, Genre genreInput){
         Genre existingGenreEntity = findGenreById(id);
 
+        //added this logic to check if id was found
+        if (existingGenreEntity == null) {
+            return null;  // controller will return 500
+        }
+
         existingGenreEntity.setName(genreInput.getName());
         existingGenreEntity.setDescription(genreInput.getDescription());
 
-        return existingGenreEntity;     //added was missing this return
+        return existingGenreEntity;     //line added, was missing this return
     }
 
     /**
      * Verwijderd een Genre uit de mock-database op basis van het id
      * @param id
      */
-    public void deleteGenre(Long id) {
+    public boolean deleteGenre(Long id) {
         try{
             Genre existingGenreEntity = findGenreById(id);
             genreRepository.remove(existingGenreEntity);
-        } catch (IndexOutOfBoundsException e) {
-        }
 
+            //modified this method so the calling controller can return proper response
+            return true;
+        } catch (IndexOutOfBoundsException e) {
+            return false;
+        }
     }
 
     /**
